@@ -19,6 +19,11 @@ training. On the receipts, 88% is how often the 8B model matched the SROIE label
 gpt-6.1-terra matched those same labels 88% of the time. Training cost $5.02 for the redactor, $2.40 for the
 router, and $3.34 for the receipt extractor.
 
+The [decision model](decision-model) learns the router's first question, which queue gets each ticket, as the kind
+of model TypeSafe's Jev is: it picks one answer from a list and gives a probability for every option, so an app acts
+on the answers its model is sure of and sends the rest to a person. You train it from the router's tickets, score
+it, and compare it with Jev and Laya on the same tickets.
+
 ## Set up
 
 Python 3.9 or later:
@@ -51,7 +56,10 @@ reply = client.chat.completions.create(model="<your model's id>", messages=[{"ro
 
 Until a small model answers a model's calls, Sous passes them to the frontier model it learns from and keeps each
 one to train on. Once you switch, the same code calls the small model. `<id>:c2` calls one of the small models Sous
-trained by name, before you switch to it. The [docs](https://sousml.com/docs) have the rest of the API.
+trained by name, before you switch to it. A decision model's reply also carries, under `sous.decision`, each
+field's answer with its probability and every option's, and `confidence`, the probability that the whole answer is
+right; [`decision-model/decide.py`](decision-model/decide.py) reads it. The [docs](https://sousml.com/docs) have the
+rest of the API.
 
 ## The data
 
