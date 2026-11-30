@@ -38,6 +38,40 @@ time. At or above it, the model can act alone. Below it, the ticket goes to a pe
 This isn't Jev, and it doesn't learn from Jev's answers: its labels are gpt-6.1-terra's, from the router example.
 Sous isn't affiliated with TypeSafe AI.
 
+## One run
+
+This is the decision model at [app.sousml.com/models/c22bfdc6](https://app.sousml.com/models/c22bfdc6). Sous
+trained it on November 30, 2026 from `train.csv`, as step 2 below describes, and its Qwen3.5 4B decision model
+(`c5`) answers its calls. Calling `c22bfdc6` takes the API key of the account that owns it.
+
+Sous held out 67 of the 336 tickets and trained six models on the other 269: decision models on Qwen3.5 2B and 4B,
+and ordinary fine-tuned models on Qwen3.5 2B, 4B and 9B and Inkling 2 Mini. On the 67 tickets none of them trained
+on:
+
+| Model | Same queue as the label | Per 1,000 calls | Time per call |
+| --- | --- | --- | --- |
+| **Qwen3.5 4B, decision** (`c5`), which Sous recommended | **97.0%** (65 of 67) | **$0.032** | **0.31 s** |
+| Qwen3.5 2B, decision (`c2`) | 95.5% | $0.016 | 0.37 s |
+| Qwen3.5 2B (`c1`) | 95.5% | $0.014 | 0.20 s |
+| Qwen3.5 4B (`c3`) | 95.5% | $0.029 | 0.28 s |
+| Qwen3.5 9B (`c4`) | 95.5% | $0.064 | 0.58 s |
+| Inkling 2 Mini (`c6`) | 94.0% | $0.087 | 0.29 s |
+| gpt-6.1-terra, asked the same question | 92.5% | $0.43 | 3.26 s |
+| Always `billing` | 37.3% | | |
+
+Sixty-seven tickets is a small test: 97.0% is 89.7% to 99.2% at 95% confidence. Before training, Qwen3.5 4B gave the
+label's queue on 91.0% of them.
+
+The 4B decision model's own probabilities held better than a fitted temperature, so Sous kept them. They're off by
+2.5% on average. At 5% wrong its threshold is 0.90, and all 67 tickets were at or above it, so it could have routed
+every one on its own. The 2B decision model's probabilities were off by 1.1%, with a threshold of 0.83.
+
+Both of its misses were tickets about an invoice email that showed another customer's bank details, labeled
+`billing`, which it sent to `other`. `train.csv` has four tickets like that, and their labels disagree: two are
+`billing`, one `bug` and one `other`. The trainer agent suggested deciding which queue owns those reports.
+
+Training all six cost 16.02 credits ($16.02). The 4B decision model took 2 minutes 37 seconds on one H100.
+
 ## What's here
 
 | File | What it is |
