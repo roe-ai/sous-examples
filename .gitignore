@@ -5,3 +5,4 @@ __pycache__/
 *.redacted.*
 *.review.*
 .DS_Store
+decision-model/train*.csv
